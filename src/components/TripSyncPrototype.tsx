@@ -11,6 +11,7 @@ import {
   FileText,
   Home,
   ListChecks,
+  LogOut,
   MapPin,
   MessageCircle,
   MoreHorizontal,
@@ -20,6 +21,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 import { demoTrip } from "@/data/demoTrip";
 import type { Activity, Person, TabKey, TripDay } from "@/types/trip";
 
@@ -39,7 +41,13 @@ const tabs: Array<{ key: TabKey; label: string; icon: typeof Home }> = [
   { key: "updates", label: "Updates", icon: Bell },
 ];
 
-export function TripSyncPrototype() {
+export function TripSyncPrototype({
+  user,
+  onSignOut,
+}: {
+  user: User;
+  onSignOut: () => void;
+}) {
   const [activeTab, setActiveTab] = useState<TabKey>("home");
   const [selectedDayId, setSelectedDayId] = useState(demoTrip.days[1].id);
   const [listMode, setListMode] = useState<"personal" | "group">("group");
@@ -58,7 +66,7 @@ export function TripSyncPrototype() {
         </aside>
 
         <section className="flex min-h-screen flex-col">
-          <TripHeader selectedDay={selectedDay} />
+          <TripHeader selectedDay={selectedDay} user={user} onSignOut={onSignOut} />
 
           <div className="flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-8">
             {activeTab === "home" && (
@@ -129,7 +137,17 @@ function DashboardPreview({ totalSpend }: { totalSpend: number }) {
   );
 }
 
-function TripHeader({ selectedDay }: { selectedDay: TripDay }) {
+function TripHeader({
+  selectedDay,
+  user,
+  onSignOut,
+}: {
+  selectedDay: TripDay;
+  user: User;
+  onSignOut: () => void;
+}) {
+  const displayName = user.user_metadata?.full_name ?? user.email ?? "Trip mate";
+
   return (
     <header className="sticky top-0 z-20 border-b border-white/70 bg-[#f7f5ef]/90 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
       <div className="flex items-center justify-between gap-3">
@@ -142,6 +160,9 @@ function TripHeader({ selectedDay }: { selectedDay: TripDay }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <div className="hidden max-w-40 truncate rounded-[8px] bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm md:block">
+            {displayName}
+          </div>
           <div className="hidden -space-x-2 sm:flex">
             {demoTrip.members.slice(0, 4).map((member) => (
               <Avatar key={member.id} person={member} size="sm" />
@@ -152,6 +173,13 @@ function TripHeader({ selectedDay }: { selectedDay: TripDay }) {
             aria-label="Trip settings"
           >
             <Settings className="h-5 w-5" />
+          </button>
+          <button
+            onClick={onSignOut}
+            className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-slate-200 bg-white text-slate-700 shadow-sm"
+            aria-label="Sign out"
+          >
+            <LogOut className="h-5 w-5" />
           </button>
         </div>
       </div>

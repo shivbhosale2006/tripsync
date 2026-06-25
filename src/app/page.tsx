@@ -1,5 +1,5 @@
-import { TripSyncPrototype } from "@/components/TripSyncPrototype";
+import { AuthGate } from "@/components/AuthGate";
 
 export default function Home() {
-  return <TripSyncPrototype />;
+  return <AuthGate />;
 }
