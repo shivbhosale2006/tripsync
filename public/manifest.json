@@ -1,0 +1,16 @@
+{
+  "name": "TripSync",
+  "short_name": "TripSync",
+  "description": "Plan group trips, share updates, and split expenses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/file.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
